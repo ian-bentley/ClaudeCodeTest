@@ -4,3 +4,17 @@ GET {{ClaudeCodeTest_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+GET {{ClaudeCodeTest_HostAddress}}/todos
+Accept: application/json
+
+###
+
+POST {{ClaudeCodeTest_HostAddress}}/todos
+Content-Type: application/json
+
+{
+  "title": "Buy milk"
+}
+
+###

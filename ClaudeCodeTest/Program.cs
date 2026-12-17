@@ -4,6 +4,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Todo items live in memory for now, so they reset when the app restarts.
+builder.Services.AddSingleton<TodoStore>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -33,9 +36,58 @@ app.MapGet("/weatherforecast", () =>
 })
 .WithName("GetWeatherForecast");
 
+app.MapGet("/todos", (TodoStore store) => store.GetAll())
+.WithName("GetTodos");
+
+app.MapPost("/todos", (CreateTodoRequest request, TodoStore store) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Title))
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["title"] = ["A title is required."]
+        });
+    }
+
+    var item = store.Add(request.Title.Trim());
+    return Results.Created($"/todos/{item.Id}", item);
+})
+.WithName("CreateTodo");
+
 app.Run();
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+}
+
+record TodoItem(int Id, string Title, bool Done);
+
+record CreateTodoRequest(string? Title);
+
+// Keeps todo items in a list in memory. The lock makes it safe when
+// several requests arrive at the same time.
+class TodoStore
+{
+    private readonly List<TodoItem> _items = [];
+    private readonly Lock _lock = new();
+    private int _nextId = 1;
+
+    public TodoItem[] GetAll()
+    {
+        lock (_lock)
+        {
+            return _items.ToArray();
+        }
+    }
+
+    public TodoItem Add(string title)
+    {
+        lock (_lock)
+        {
+            var item = new TodoItem(_nextId++, title, Done: false);
+            _items.Add(item);
+            return item;
+        }
+    }
 }
