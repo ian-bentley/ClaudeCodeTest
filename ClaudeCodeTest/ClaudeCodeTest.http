@@ -10,6 +10,11 @@ Accept: application/json
 
 ###
 
+GET {{ClaudeCodeTest_HostAddress}}/todos/1
+Accept: application/json
+
+###
+
 POST {{ClaudeCodeTest_HostAddress}}/todos
 Content-Type: application/json
 

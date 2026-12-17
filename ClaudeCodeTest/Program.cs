@@ -39,6 +39,10 @@ app.MapGet("/weatherforecast", () =>
 app.MapGet("/todos", (TodoStore store) => store.GetAll())
 .WithName("GetTodos");
 
+app.MapGet("/todos/{id:int}", (int id, TodoStore store) =>
+    store.TryGet(id) is { } item ? Results.Ok(item) : Results.NotFound())
+.WithName("GetTodo");
+
 app.MapPost("/todos", (CreateTodoRequest request, TodoStore store) =>
 {
     if (string.IsNullOrWhiteSpace(request.Title))
@@ -78,6 +82,14 @@ class TodoStore
         lock (_lock)
         {
             return _items.ToArray();
+        }
+    }
+
+    public TodoItem? TryGet(int id)
+    {
+        lock (_lock)
+        {
+            return _items.Find(item => item.Id == id);
         }
     }
 
