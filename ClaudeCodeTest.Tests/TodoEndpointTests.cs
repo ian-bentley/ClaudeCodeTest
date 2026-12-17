@@ -72,6 +72,28 @@ public class TodoEndpointTests : IDisposable
         Assert.Empty(todos);
     }
 
+    [Fact]
+    public async Task GetById_FollowingLocationHeader_ReturnsCreatedItem()
+    {
+        var postResponse = await _client.PostAsJsonAsync("/todos", new { title = "Walk dog" });
+        var created = await postResponse.Content.ReadFromJsonAsync<TodoDto>();
+        Assert.NotNull(postResponse.Headers.Location);
+
+        var response = await _client.GetAsync(postResponse.Headers.Location);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var item = await response.Content.ReadFromJsonAsync<TodoDto>();
+        Assert.Equal(created, item);
+    }
+
+    [Fact]
+    public async Task GetById_UnknownId_ReturnsNotFound()
+    {
+        var response = await _client.GetAsync("/todos/999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     // The tests read the JSON into their own copy of the item's shape.
     private record TodoDto(int Id, string Title, bool Done);
 }
