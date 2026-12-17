@@ -1,0 +1,6 @@
+@ClaudeCodeTest_HostAddress = http://localhost:5017
+
+GET {{ClaudeCodeTest_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
