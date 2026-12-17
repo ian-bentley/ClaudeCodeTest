@@ -1,0 +1,26 @@
+# Builds the project and runs the tests on every pull request and on every push to main.
+# The result shows up as a green check or a red X on the pull request.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build ClaudeCodeTest.slnx
+
+      - name: Run tests
+        run: dotnet test ClaudeCodeTest.slnx --no-build --verbosity normal
