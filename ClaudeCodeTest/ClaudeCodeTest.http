@@ -23,3 +23,16 @@ Content-Type: application/json
 }
 
 ###
+
+PATCH {{ClaudeCodeTest_HostAddress}}/todos/1
+Content-Type: application/json
+
+{
+  "done": true
+}
+
+###
+
+DELETE {{ClaudeCodeTest_HostAddress}}/todos/1
+
+###
